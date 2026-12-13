@@ -1,6 +1,6 @@
 # Monetary Note
 
-Track income, expenses and monthly spending limits in Indonesian rupiah. Attach a receipt from your phone, review the suggested category and compare six months of cash flow.
+Track income, expenses and monthly spending limits in Indonesian rupiah. Attach a receipt from your phone, review the suggested category and compare monthly cash flow.
 
 **[Device app](https://quadrantbs.github.io/mn/)** · **[Cloud app](https://monetary-note-quadrantbs.vercel.app/mn/)** · [Mobile dashboard](docs/mobile.jpg) · [Receipt scanning](docs/receipt.jpg)
 
@@ -54,18 +54,19 @@ Web Push is optional for cloud ledgers on supported devices. Enable it and grant
 
 ## Record an expense
 
-1. Choose **Add transaction** (**Add** on a phone). Enter a positive amount, a description and the transaction date.
-2. Choose **Camera** or **Gallery** to attach a photo. The file picker depends on your device and browser.
-3. Review the suggested category. Select a different category or choose **Custom…** to create your own. Enter amounts and dates yourself.
-4. Select **Save transaction**. Open the transaction again to edit it, view or remove its photo, or delete the entry.
+1. Select **Scan receipt** (**Scan** on a phone), then **Camera** or **Gallery**. Keep the store name, date and total in the frame. The file picker depends on your device and browser.
+2. Check the proposed rupiah amount, description, date and category against the receipt. Tap the thumbnail for a larger view. When totals conflict, choose the correct one or type it in. Always check the date if the scanner falls back to today's date.
+3. Edit any field, then select **Save transaction** to add the expense and its photo. Closing the form discards the draft.
 
-The overview shows income minus expenses for the selected month. Choose **Set budget** to set that month’s spending limit. Select a bar in **Cash flow** to move between months.
+You can also start with **Add transaction** to enter details manually. Attaching a receipt preserves fields you have already edited. See the [backlog](docs/backlog.md) for planned assistant improvements.
+
+The overview shows income minus expenses for the selected month. Choose **Set budget** to set that month’s spending limit. Swipe or scroll horizontally in **Cash flow**, or use the arrows to browse at least 12 months and all earlier transactions. The rupiah scale stays fixed as you scroll. Select a month to see its activity.
 
 ## How receipt suggestions work
 
 The browser compresses one photo per expense into a JPEG up to 1,800 pixels on its longest edge. The input limit is 20 MB. Use a sharp, well-lit photo with readable text.
 
-[Tesseract.js](https://github.com/naptha/tesseract.js) runs in a worker using Indonesian language data. The app downloads the worker, WebAssembly and language files from this site on demand. [Keyword rules](src/ledger.js) match merchant names and items in the recognized text or description. For example, “SPBU” suggests Transport and “kopi” suggests Food & drink.
+[Tesseract.js](https://github.com/naptha/tesseract.js) runs in a worker using Indonesian language data. The app downloads the worker, WebAssembly and language files from this site on demand. The [receipt parser](src/receiptFields.js) looks for a merchant in the header, a recognizable transaction date and a labeled total. It prioritizes final amounts over subtotals and avoids cash tendered and change. [Keyword rules](src/ledger.js) match merchant names and items. For example, “SPBU” suggests Transport and “kopi” suggests Food & drink.
 
 Suggestions can be wrong. Photos without readable text may yield no match. You can choose the category yourself and save even if scanning is unavailable. The OCR step neither uploads images nor stores recognized text. Saving a cloud entry uploads its attached photo to private storage.
 

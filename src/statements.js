@@ -1,7 +1,7 @@
 import Papa from "papaparse";
 import { validAmount, validDate, suggest } from "./ledger.js";
 
-function dateOf(value) {
+export function dateOf(value) {
   const raw = value.trim();
   if (validDate(raw)) return raw;
   const m = raw.match(/^(\d{1,2})[-/ .]([a-zA-Z]+|\d{1,2})[-/ .](\d{4})$/);
@@ -13,7 +13,7 @@ function dateOf(value) {
   const result = m[3] + "-" + String(month).padStart(2, "0") + "-" + m[1].padStart(2, "0");
   return validDate(result) ? result : "";
 }
-function amountOf(value) {
+export function amountOf(value) {
   const text = String(value ?? "").replace(/(IDR|Rp|\s)/gi, "");
   if (!/^[+−-]?[\d.,]+$/.test(text)) return NaN;
   const clean = text.replace(/^[+−-]/, "");

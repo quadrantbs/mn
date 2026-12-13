@@ -27,6 +27,106 @@
   margin-right: auto;
   color: var(--muted);
 }
+.ledger-tools .scan-receipt {
+  color: var(--green);
+  background: var(--soft);
+  border-color: transparent;
+}
+.scan-receipt span,
+.import-statements span {
+  margin-left: -4px;
+}
+.scan-guide {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 14px 8px;
+  text-align: center;
+}
+.scan-guide svg {
+  color: var(--green);
+  width: 34px;
+  height: 34px;
+}
+.scan-guide b {
+  font-size: 17px;
+}
+.scan-guide p,
+.scan-form .receipt small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.scan-guide p {
+  font-size: 14px;
+  max-width: 310px;
+}
+.scan-form .receipt-start {
+  padding: 12px;
+  gap: 16px;
+}
+.scan-form .receipt-start .upload {
+  min-height: 64px;
+  flex-direction: column;
+}
+.scan-form .receipt-start .upload:first-child {
+  background: var(--primary);
+  color: white;
+}
+dialog form.scan-form {
+  gap: 12px;
+}
+.scan-form .receipt {
+  padding: 12px;
+  gap: 8px;
+}
+.scan-form .receipt small {
+  font-size: 12px;
+}
+.scan-form .preview img {
+  width: 62px;
+  height: 72px;
+  object-fit: contain;
+  background: var(--card);
+}
+.scan-form .preview .scan-review {
+  flex: 1;
+  min-width: 0;
+}
+.scan-review b {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.scan-form .scan-review button {
+  color: var(--green);
+}
+.scan-form .upload {
+  min-height: 39px;
+  padding: 7px;
+}
+.scan-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.scan-choices small {
+  flex-basis: 100%;
+}
+.scan-choices button {
+  background: var(--soft);
+  padding: 7px 12px;
+  border-radius: 10px;
+}
+.scan-choices button[aria-pressed="true"] {
+  background: var(--primary);
+  color: white;
+}
+@media (max-width: 780px) {
+  .scan-receipt span,
+  .import-statements span {
+    display: none;
+  }
+}
 .ledger-tools .agent-btn {
   background: #153f35;
   color: #effee3;
@@ -227,14 +327,14 @@
 @media (max-width: 440px) {
   .ledger-tools {
     display: grid;
-    grid-template-columns: auto 1fr 1fr auto;
+    grid-template-columns: auto 1fr 1fr 1.25fr auto;
   }
   .ledger-tools > button {
     font-size: 11px;
     padding: 6px 4px;
     white-space: nowrap;
   }
-  .ledger-tools > button:nth-child(2) svg {
+  .ledger-tools > button.import-statements svg {
     display: none;
   }
   .ledger-tools > button.alerts-trigger {

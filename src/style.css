@@ -33,7 +33,10 @@
 }
 body {
   margin: 0;
-  font: 500 14px/1.5 "Manrope Variable", system-ui, sans-serif;
+  font:
+    500 14px/1.5 "Manrope Variable",
+    system-ui,
+    sans-serif;
   color: var(--ink);
   background: var(--bg);
   font-variant-numeric: tabular-nums;
@@ -359,27 +362,62 @@ footer {
 .legend span + span:before {
   background: var(--orange);
 }
-.plot {
+.trends {
+  min-width: 0;
+}
+.cash-chart {
+  --step: 36px;
+  --height: calc(4 * var(--step));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  margin: 26px 0 12px;
+}
+.cash-axis {
   display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--height);
+  text-align: right;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 650;
+  line-height: 0;
+}
+.cash-viewport {
   position: relative;
-  margin-top: 23px;
-  background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 36px) 0 0/100%
-    145px no-repeat;
+  background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px var(--step)) 0
+    0/100% calc(var(--height) + 1px) no-repeat;
+}
+.plot {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.snap-months {
+  scroll-snap-type: x proximity;
+}
+.cash-track {
+  height: calc(var(--height) + 34px);
+  position: relative;
 }
 .plot button {
-  flex: 1;
+  position: absolute;
+  top: 0;
+  scroll-snap-align: start;
   flex-direction: column;
-  min-width: 0;
   border-radius: 8px;
+  outline-offset: -3px;
 }
 .plot button:hover {
-  background: var(--sub);
+  background: color-mix(in srgb, var(--sub) 65%, transparent);
 }
 .plot button div {
   display: flex;
   align-items: flex-end;
   gap: 4px;
-  height: 144px;
+  height: var(--height);
   width: 100%;
   justify-content: center;
 }
@@ -393,23 +431,44 @@ footer {
 .plot i + i {
   background: var(--orange);
 }
-.plot button:last-of-type small {
+.plot button[aria-pressed="true"] small {
+  background: var(--soft);
+  border-radius: 6px;
   color: var(--green);
   font-weight: 800;
+  padding: 1px 6px;
 }
-.hint {
+.cash-nav {
   text-align: center;
-  margin-top: 14px;
-  font-size: 11px;
+  font-size: 13px;
+  gap: 6px;
 }
-.plot p {
+.cash-nav button {
+  flex: none;
+  background: var(--sub);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  color: var(--green);
+}
+.cash-nav button:disabled {
+  color: var(--muted);
+  opacity: 0.45;
+}
+.cash-nav small {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.cash-viewport p {
   position: absolute;
-  top: 20%;
+  top: calc(var(--height) / 2);
+  transform: translateY(-50%);
+  margin: 0;
   width: 100%;
   text-align: center;
   color: var(--muted);
   background: var(--card);
-  padding: 15px;
+  padding: 9px;
   pointer-events: none;
 }
 .breakdown .row > svg {

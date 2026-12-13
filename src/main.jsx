@@ -1,3 +1,4 @@
+import { CashFlow } from "./CashFlow.jsx";
 import { Alerts } from "./Alerts";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -31,6 +32,7 @@ import {
   SlidersHorizontal,
   ShieldCheck,
   Sparkles,
+  ScanLine,
   Cloud,
   HardDrive,
   FileUp,
@@ -167,60 +169,9 @@ function Summary({ stats, budget, edit }) {
 }
 
 function Charts({ rows, stats, month, setMonth }) {
-  const months = Array.from({ length: 6 }, (_, i) => shift(month, i - 5));
-  const data = months.map((date) => ({ ...summarize(rows, date), date }));
-  const max = Math.max(1, ...data.flatMap((d) => [d.income, d.expense]));
-  const [hover, setHover] = useState(null);
-  const focused = data.find((d) => d.date === hover);
   return (
     <div className="grid">
-      <section className="card trends">
-        <div className="row">
-          <h2>Cash flow</h2>
-          <div className="legend">
-            <span>Income</span>
-            <span>Expenses</span>
-          </div>
-        </div>
-        <div className="plot">
-          {data.map((d) => (
-            <button
-              key={d.date}
-              aria-label={
-                monthLabel(d.date) +
-                ", income " +
-                rupiah(d.income) +
-                ", expenses " +
-                rupiah(d.expense)
-              }
-              onMouseEnter={() => setHover(d.date)}
-              onMouseLeave={() => setHover(null)}
-              onFocus={() => setHover(d.date)}
-              onBlur={() => setHover(null)}
-              onClick={() => {
-                setHover(null);
-                setMonth(d.date);
-              }}
-            >
-              <div>
-                <i style={{ height: (100 * d.income) / max + "%" }} />
-                <i style={{ height: (100 * d.expense) / max + "%" }} />
-              </div>
-              <small>{monthLabel(d.date, true)}</small>
-            </button>
-          ))}
-          {!rows.length && <p>Add your first transaction to see your cash flow.</p>}
-        </div>
-        <small className="hint">
-          {focused
-            ? monthLabel(focused.date) +
-              " · In " +
-              rupiah(focused.income) +
-              " · Out " +
-              rupiah(focused.expense)
-            : "Select a month to view its activity"}
-        </small>
-      </section>
+      <CashFlow rows={rows} month={month} current={current} setMonth={setMonth} />
       <section className="card breakdown">
         <div className="row">
           <h2>Spending by category</h2>
@@ -497,9 +448,22 @@ function App({ store, account }) {
             {account ? <Cloud /> : <HardDrive />}
             {account ? "Cloud" : "Device"}
           </button>
-          <button disabled={!data} onClick={() => setModal({ kind: "bank" })}>
+          <button
+            className="scan-receipt"
+            aria-label="Scan receipt"
+            disabled={!data}
+            onClick={() => setModal({ kind: "edit", scanFirst: true })}
+          >
+            <ScanLine /> Scan <span>receipt</span>
+          </button>
+          <button
+            disabled={!data}
+            aria-label="Import statements"
+            className="import-statements"
+            onClick={() => setModal({ kind: "bank" })}
+          >
             <FileUp />
-            Import statements
+            Import <span>statements</span>
           </button>
           <button
             disabled={!data}
@@ -567,6 +531,7 @@ function App({ store, account }) {
               <Editor
                 {...props}
                 draft={modal.draft}
+                scanFirst={modal.scanFirst}
                 existing={modal.row}
                 custom={data.rows.map((r) => r.category)}
               />

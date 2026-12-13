@@ -1,4 +1,4 @@
-import { suggest } from "./ledger";
+import { receiptFields } from "./receiptFields.js";
 
 // Flatten to a bounded JPEG, removing the source file's EXIF metadata.
 export async function compress(file) {
@@ -24,7 +24,7 @@ export async function compress(file) {
   }
 }
 
-export async function classify(photo, signal) {
+export async function scanReceipt(photo, signal) {
   const { createWorker } = await import("tesseract.js");
   if (signal.aborted) return;
   const base = new URL(import.meta.env.BASE_URL + "ocr/", location.origin).href;
@@ -44,7 +44,7 @@ export async function classify(photo, signal) {
   signal.addEventListener("abort", stop, { once: true });
   try {
     const { data } = await worker.recognize(photo);
-    return suggest(data.text);
+    return receiptFields(data.text);
   } finally {
     signal.removeEventListener("abort", stop);
     stop();
