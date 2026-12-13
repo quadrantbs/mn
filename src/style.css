@@ -1,0 +1,917 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --bg: #f4f6f3;
+  --card: #fff;
+  --ink: #182e28;
+  --muted: #63736d;
+  --line: #e2e8e3;
+  --green: #146951;
+  --soft: #e5f5ec;
+  --primary: #145746;
+  --peach: #ffede3;
+  --red: #ae4726;
+  --accent: #249976;
+  --orange: #ee9a5e;
+  --sub: #f2f5f2;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #101916;
+  --card: #192721;
+  --ink: #eff6ee;
+  --muted: #a4b9af;
+  --line: #34443c;
+  --green: #99e4c5;
+  --soft: #213f34;
+  --primary: #23674f;
+  --peach: #482e24;
+  --red: #ffb69d;
+  --sub: #22342c;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  font: 500 14px/1.5 "Manrope Variable", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+button,
+select,
+input {
+  color: inherit;
+  font: inherit;
+}
+button,
+.upload {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 750;
+  touch-action: manipulation;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  stroke-width: 1.9;
+}
+button:hover:not(:disabled),
+.upload:hover {
+  filter: brightness(0.95);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:focus-visible,
+.upload:focus-within,
+.month label:focus-within {
+  outline: 3px solid #4faf98;
+  outline-offset: 2px;
+}
+.shell {
+  width: min(1110px, 92%);
+  margin: auto;
+}
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.row,
+.split,
+.split > div,
+.budget-body,
+.legend,
+.caption,
+.month,
+.month label,
+footer,
+.actions,
+.filters,
+.suggestion,
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.row {
+  justify-content: space-between;
+}
+header .shell {
+  height: 78px;
+}
+.brand {
+  font-size: 20px;
+  letter-spacing: -0.85px;
+  font-weight: 850;
+  gap: 10px;
+}
+.brand img {
+  width: 38px;
+}
+nav {
+  margin: 0 auto 0 42px;
+  display: flex;
+  height: 100%;
+  gap: 28px;
+}
+nav button {
+  font-size: 14px;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+nav [aria-pressed="true"] {
+  color: var(--green);
+  border-color: var(--green);
+}
+.icon,
+.month button {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.icon {
+  border: 1px solid var(--line);
+}
+.primary {
+  background: var(--primary);
+  color: white;
+  border-radius: 12px;
+  padding: 13px 19px;
+  gap: 7px;
+}
+.add span {
+  margin-left: -3px;
+}
+.plain {
+  color: var(--green);
+  font-size: 13px;
+  min-height: 34px;
+}
+.plain svg,
+.transaction b svg,
+.suggestion svg,
+footer svg {
+  width: 16px;
+  height: 16px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  letter-spacing: -1.35px;
+  font-size: 32px;
+}
+h2 {
+  letter-spacing: -0.55px;
+  font-size: 18px;
+}
+.page-title {
+  margin: 28px 0 22px;
+}
+.month {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  font-weight: 750;
+  gap: 4px;
+  font-size: 14px;
+}
+.month label {
+  position: relative;
+  gap: 8px;
+  cursor: pointer;
+}
+.month svg {
+  width: 16px;
+}
+.month input,
+.upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  min-height: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.card,
+.banner {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 23px 26px;
+  background: var(--card);
+  box-shadow: 0 3px 8px #21383203;
+}
+.banner {
+  background: var(--soft);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+}
+.balance {
+  background: linear-gradient(115deg, #123e35, #155844);
+  color: white;
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  isolation: isolate;
+}
+.contour {
+  position: absolute;
+  inset: 0 0 auto auto;
+  height: 100%;
+  width: 65%;
+  stroke: #d6f995;
+  stroke-width: 0.85;
+  opacity: 0.24;
+  fill: none;
+  z-index: -1;
+}
+.caption {
+  color: #d6ede4;
+  font-weight: 650;
+  gap: 9px;
+}
+.balance strong {
+  display: block;
+  letter-spacing: -0.05em;
+  line-height: 1.24;
+  font-size: clamp(31px, 3.1vw, 43px);
+  margin: 8px 0 21px;
+  overflow-wrap: anywhere;
+}
+.split {
+  gap: 0;
+}
+.split > div {
+  width: 50%;
+  min-width: 0;
+}
+.split > div + div {
+  border-left: 1px solid #ffffff42;
+  padding-left: 6%;
+}
+.circle {
+  display: grid;
+  place-items: center;
+  background: var(--peach);
+  color: var(--red);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.split .circle {
+  background: #d0f896;
+  color: #173c2d;
+  width: 36px;
+  height: 36px;
+}
+.split > div + div .circle {
+  background: #ffcd9f;
+}
+small,
+.hint,
+footer {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.split small {
+  color: #cee5dc;
+}
+.split b {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.budget-body {
+  gap: clamp(18px, 2.2vw, 34px);
+  margin-top: 15px;
+}
+.ring {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--progress), var(--sub) 0);
+  padding: 11px;
+  flex: none;
+}
+.ring.over {
+  background: var(--orange);
+}
+.ring b {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--card);
+  border-radius: 50%;
+  font-size: 21px;
+  letter-spacing: -1px;
+}
+.budget-body > div + div b {
+  display: block;
+  font-size: 22px;
+  letter-spacing: -0.8px;
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+.budget-body small {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.legend {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.legend span:before,
+.groups i {
+  content: "";
+  display: inline-block;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  margin-right: 6px;
+}
+.legend span + span:before {
+  background: var(--orange);
+}
+.plot {
+  display: flex;
+  position: relative;
+  margin-top: 23px;
+  background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 36px) 0 0/100%
+    145px no-repeat;
+}
+.plot button {
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 8px;
+}
+.plot button:hover {
+  background: var(--sub);
+}
+.plot button div {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 144px;
+  width: 100%;
+  justify-content: center;
+}
+.plot i {
+  display: block;
+  width: 22%;
+  max-width: 23px;
+  background: var(--accent);
+  border-radius: 6px 6px 0 0;
+}
+.plot i + i {
+  background: var(--orange);
+}
+.plot button:last-of-type small {
+  color: var(--green);
+  font-weight: 800;
+}
+.hint {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 11px;
+}
+.plot p {
+  position: absolute;
+  top: 20%;
+  width: 100%;
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  padding: 15px;
+  pointer-events: none;
+}
+.breakdown .row > svg {
+  color: var(--muted);
+}
+.stack {
+  height: 15px;
+  display: flex;
+  gap: 3px;
+  margin: 24px 0 18px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.stack i {
+  border-radius: 3px;
+}
+.groups {
+  max-height: 164px;
+  overflow-y: auto;
+}
+.groups > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  padding: 6px 3px;
+}
+.groups span,
+.transaction b,
+.transaction small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.groups b {
+  margin-left: auto;
+}
+.groups small {
+  width: 38px;
+  text-align: right;
+  flex: none;
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 135px;
+  color: var(--muted);
+}
+.empty svg {
+  width: 28px;
+  height: 28px;
+}
+.breakdown .empty {
+  min-height: 210px;
+}
+.transactions .row {
+  margin-bottom: 10px;
+}
+.transaction {
+  display: flex;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  text-align: left;
+  gap: 14px;
+}
+.transaction div {
+  margin-right: auto;
+  min-width: 0;
+}
+.transaction b {
+  display: block;
+}
+.transaction b svg {
+  vertical-align: middle;
+  color: var(--green);
+}
+.transaction strong {
+  font-size: 15px;
+}
+.transaction > svg {
+  color: var(--muted);
+  width: 16px;
+}
+.income .circle,
+.suggestion,
+.upload {
+  background: var(--soft);
+  color: var(--green);
+}
+.income strong {
+  color: var(--green);
+}
+.filters {
+  margin: 18px 0;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.85fr 1fr;
+}
+.filters label {
+  position: relative;
+}
+.filters svg {
+  position: absolute;
+  top: 13px;
+  left: 12px;
+  color: var(--muted);
+}
+.filters input {
+  padding-left: 38px;
+}
+footer {
+  display: flex;
+  justify-content: center;
+  padding: 28px 0 36px;
+  gap: 8px;
+}
+dialog {
+  padding: 0;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  width: min(480px, 94%);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 90px #06191240;
+}
+dialog::backdrop {
+  background: #071c1866;
+  backdrop-filter: blur(4px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.dialog-head {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  z-index: 2;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--line);
+}
+dialog form,
+dialog > p,
+.import,
+dialog > .actions {
+  padding: 20px 24px;
+}
+dialog form {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+label,
+.receipt b {
+  font-weight: 750;
+  font-size: 13px;
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+input,
+select,
+.upload {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-height: 45px;
+  padding: 10px 12px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 550;
+  min-width: 0;
+}
+.amount {
+  position: relative;
+}
+.amount input {
+  font-size: 21px;
+  padding-left: 46px;
+  font-weight: 750;
+}
+.amount span {
+  color: var(--muted);
+  font-size: 17px;
+  position: absolute;
+  top: 13px;
+  left: 14px;
+}
+.toggle,
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.toggle {
+  background: var(--sub);
+  padding: 4px;
+  border-radius: 13px;
+}
+.toggle button {
+  border-radius: 10px;
+  padding: 9px;
+  text-transform: capitalize;
+  color: var(--muted);
+}
+.toggle [aria-pressed="true"] {
+  color: var(--green);
+  background: var(--card);
+  box-shadow: 0 1px 5px #091f1712;
+}
+.receipt {
+  border-radius: 14px;
+  background: var(--sub);
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+.upload {
+  display: flex;
+  position: relative;
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+}
+.preview img {
+  display: block;
+  max-width: 96px;
+  max-height: 100px;
+  border-radius: 8px;
+}
+.preview button,
+.danger,
+[role="alert"] {
+  color: var(--red);
+}
+.suggestion {
+  font-size: 13px;
+  flex-wrap: wrap;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.actions {
+  justify-content: flex-end;
+}
+.actions .primary {
+  margin-left: auto;
+}
+.import {
+  display: grid;
+  gap: 12px;
+  padding-top: 0;
+}
+.import label {
+  grid-template-columns: 1fr 120px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.spin {
+  animation: spin 1s linear infinite;
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+  .card {
+    padding: 18px;
+  }
+  .split > div {
+    gap: 7px;
+  }
+  .split b {
+    font-size: 15px;
+  }
+  .ring {
+    width: 89px;
+    height: 89px;
+    padding: 9px;
+  }
+  .budget-body > div + div b {
+    font-size: 19px;
+  }
+  nav {
+    margin-left: 12px;
+    gap: 17px;
+  }
+  .legend {
+    gap: 7px;
+    font-size: 11px;
+  }
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 780px) {
+  .shell {
+    width: min(94%, 590px);
+  }
+  header .shell {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 9px;
+    padding-top: 12px;
+  }
+  .brand {
+    justify-self: start;
+    font-size: 18px;
+    gap: 7px;
+  }
+  .brand img {
+    width: 32px;
+  }
+  .add {
+    padding: 10px 13px;
+    gap: 5px;
+  }
+  .add span {
+    display: none;
+  }
+  nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin: 0;
+    height: 42px;
+    gap: 0;
+  }
+  nav button {
+    width: 50%;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    margin-bottom: 14px;
+  }
+  .page-title {
+    margin: 20px 0 15px;
+    gap: 5px;
+  }
+  .page-title h1 {
+    font-size: 23px;
+    letter-spacing: -1px;
+  }
+  .month label,
+  .month {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .month label svg {
+    display: none;
+  }
+  .month button {
+    width: 31px;
+    height: 36px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .card {
+    border-radius: 18px;
+  }
+  .balance strong {
+    margin-bottom: 16px;
+  }
+  .split > div + div {
+    padding-left: 4%;
+  }
+  .split .circle {
+    width: 29px;
+    height: 29px;
+  }
+  .split svg {
+    width: 16px;
+  }
+  .split b {
+    font-size: 14px;
+  }
+  .budget-body {
+    margin-top: 4px;
+  }
+  .ring {
+    width: 75px;
+    height: 75px;
+    padding: 8px;
+  }
+  .ring b {
+    font-size: 17px;
+  }
+  .breakdown .empty {
+    min-height: 110px;
+  }
+  .transaction {
+    gap: 9px;
+  }
+  .transaction strong {
+    font-size: 14px;
+  }
+  .transaction > svg {
+    display: none;
+  }
+  .transaction .circle {
+    width: 32px;
+    height: 32px;
+  }
+  .filters {
+    gap: 8px;
+  }
+  .filters input,
+  .filters select {
+    font-size: 14px;
+  }
+  .filters label {
+    grid-column: 1/-1;
+  }
+  .filters select:last-child {
+    grid-column: 1/-1;
+  }
+  dialog input,
+  dialog select {
+    font-size: 16px;
+  }
+  .dialog-head {
+    padding: 12px 17px;
+  }
+  dialog form,
+  dialog > p,
+  dialog > .actions,
+  .import {
+    padding: 16px;
+  }
+  footer {
+    align-items: flex-start;
+  }
+  dialog {
+    max-height: 95dvh;
+  }
+}
+@media (max-width: 400px) {
+  .brand {
+    font-size: 16px;
+  }
+  .brand img {
+    width: 28px;
+  }
+  .add {
+    padding: 10px;
+  }
+  .page-title h1 {
+    font-size: 20px;
+  }
+  .month button {
+    width: 27px;
+  }
+  .split .circle {
+    display: none;
+  }
+  .card {
+    padding: 15px;
+  }
+  .split b {
+    font-size: 14px;
+  }
+  .legend {
+    font-size: 10px;
+  }
+  .legend span:before {
+    margin-right: 4px;
+  }
+  .fields {
+    gap: 6px;
+  }
+  .transaction {
+    font-size: 13px;
+  }
+  .transaction strong {
+    font-size: 12px;
+  }
+  .transaction .circle {
+    display: none;
+  }
+  .plain {
+    font-size: 12px;
+  }
+  .page-title {
+    flex-wrap: wrap;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .actions button {
+    font-size: 13px;
+  }
+}

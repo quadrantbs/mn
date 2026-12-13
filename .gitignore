@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/ocr/
+.env*
+*.log
+test-results/
+playwright-report/

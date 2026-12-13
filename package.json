@@ -1,0 +1,26 @@
+{
+  "name": "monetary-note",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/ocr-assets.js && vite --base=/mn/",
+    "build": "node scripts/ocr-assets.js && vite build --base=/mn/",
+    "preview": "vite preview --base=/mn/",
+    "test": "node --test",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@tesseract.js-data/ind": "1.0.0",
+    "idb": "^8.0.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "vite": "^8.0.0"
+  }
+}
