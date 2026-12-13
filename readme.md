@@ -95,6 +95,10 @@ npm run dev
 
 Open the URL printed by Vite with the `/mn/` path. For install and offline tests use `npm run build` followed by `npm run preview` on localhost or HTTPS. The service worker only caches public app files. PDF and OCR support need an initial online load. Cloud data requires a connection.
 
+### App updates
+
+MN checks for a new release on launch, when you return to the app and when the connection comes back. Once the new app files are ready, select **Update now** to reload that tab. Open forms and chats stay in place until you finish. Other tabs can update independently. If you are upgrading from an older version without the update button, reopen MN online once. Keep your site data to preserve device records.
+
 ```sh
 npm test
 npm run build

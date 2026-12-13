@@ -1,4 +1,5 @@
 import { CashFlow } from "./CashFlow.jsx";
+import { AppUpdate } from "./AppUpdate.jsx";
 import { Alerts } from "./Alerts";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -480,6 +481,7 @@ function App({ store, account }) {
             proposal={modal?.reminder}
             clearProposal={close}
           />
+          <AppUpdate pending={modal || logs.saving || logs.dirty} />
         </div>
         {modal?.kind === "account" && <Account close={close} account={account} />}
 
@@ -558,8 +560,3 @@ function App({ store, account }) {
   );
 }
 createRoot(document.getElementById("root")).render(<Session App={App} />);
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  window.addEventListener("load", () =>
-    navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js").catch(() => {})
-  );
-}
