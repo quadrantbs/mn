@@ -4,23 +4,31 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/ocr-assets.js && vite --base=/mn/",
-    "build": "node scripts/ocr-assets.js && vite build --base=/mn/",
+    "build": "node scripts/ocr-assets.js && vite build --base=/mn/ && node scripts/offline.js",
     "preview": "vite preview --base=/mn/",
     "test": "node --test",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
+    "@supabase/supabase-js": "^2.120.0",
     "@tesseract.js-data/ind": "1.0.0",
+    "fflate": "^0.8.4",
     "idb": "^8.0.0",
     "lucide-react": "^0.577.0",
+    "papaparse": "^5.7.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "read-excel-file": "^9.3.26",
     "tesseract.js": "7.0.0",
     "tesseract.js-core": "7.0.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "1.62.1",
-    "vite": "^8.0.0"
+    "pdf-lib": "^1.17.1",
+    "vite": "^8.0.0",
+    "web-push": "^4.0.0"
   }
 }

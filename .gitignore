@@ -5,3 +5,5 @@ public/ocr/
 *.log
 test-results/
 playwright-report/
+supabase/.temp/
+.vercel/

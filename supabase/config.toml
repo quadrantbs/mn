@@ -1,0 +1,8 @@
+project_id = "monetary-note-personal"
+
+[functions.assistant]
+verify_jwt = true
+
+# The scheduler presents its own high-entropy bearer secret.
+[functions.notify]
+verify_jwt = false

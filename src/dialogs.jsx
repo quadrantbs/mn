@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { X, Camera, ImagePlus, Trash2, ScanLine, Check, LoaderCircle } from "lucide-react";
 import { categories, monthLabel, suggest, today, validDate, validAmount } from "./ledger";
-import { getPhoto, saveRow, saveBudget, removeRow, importRows } from "./storage";
+import { importRows } from "./storage";
 import { compress, classify } from "./receipt";
 
-function Dialog({ title, close, children, busy }) {
+export function Dialog({ title, close, children, busy }) {
   const ref = useRef(null);
   useEffect(() => {
     const d = ref.current;
@@ -40,7 +40,7 @@ function useWrite(saved) {
       await action();
       saved(date);
     } catch {
-      setError("Could not save. Check browser storage and try again. No changes were applied.");
+      setError("Could not verify the change. Refresh and check your ledger before retrying.");
       setBusy(false);
     }
   }
@@ -70,7 +70,7 @@ function Amount({ value, set, required = true }) {
   );
 }
 
-export function Budget({ amount, month, close, saved }) {
+export function Budget({ amount, month, close, saved, store }) {
   const [value, set] = useState(amount || "");
   const { busy, error, write } = useWrite(saved);
   return (
@@ -78,7 +78,7 @@ export function Budget({ amount, month, close, saved }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          write(() => saveBudget(month, Number(value)));
+          write(() => store.saveBudget(month, Number(value)));
         }}
       >
         <p>Spending limit for {monthLabel(month)}</p>
@@ -90,7 +90,7 @@ export function Budget({ amount, month, close, saved }) {
               type="button"
               className="danger"
               disabled={busy}
-              onClick={() => write(() => saveBudget(month, 0))}
+              onClick={() => write(() => store.saveBudget(month, 0))}
             >
               Remove limit
             </button>
@@ -157,14 +157,15 @@ export function Import({ initial, close, saved }) {
   );
 }
 
-export function Editor({ existing, custom, month, close, saved }) {
-  const [type, setType] = useState(existing?.type || "expense");
+export function Editor({ existing, custom, month, close, saved, store, draft }) {
+  const initial = existing || draft;
+  const [type, setType] = useState(initial?.type || "expense");
   const [date, setDate] = useState(
-    existing?.date || (today().startsWith(month) ? today() : month + "-01")
+    initial?.date || (today().startsWith(month) ? today() : month + "-01")
   );
-  const [amount, setAmount] = useState(existing?.amount ?? "");
-  const [desc, setDesc] = useState(existing?.desc || "");
-  const [manual, setManual] = useState(existing?.category || "");
+  const [amount, setAmount] = useState(initial?.amount ?? "");
+  const [desc, setDesc] = useState(initial?.desc || "");
+  const [manual, setManual] = useState(initial?.category || "");
   const [customName, setCustomName] = useState(null);
   const [photo, setPhoto] = useState(null);
   const [preview, setPreview] = useState("");
@@ -189,7 +190,8 @@ export function Editor({ existing, custom, month, close, saved }) {
   useEffect(() => {
     let active = true;
     if (existing?.photo)
-      getPhoto(existing.id)
+      store
+        .getPhoto(existing)
         .then((blob) => {
           if (!active) return;
           if (!blob) throw Error();
@@ -280,10 +282,14 @@ export function Editor({ existing, custom, month, close, saved }) {
       desc: desc.trim(),
       category,
     };
-    write(() => saveRow(row, expense ? photo : null), date);
+    write(() => store.saveRow(row, expense ? photo : null, existing), date);
   }
   return (
-    <Dialog title={existing ? "Edit transaction" : "New transaction"} close={close} busy={busy}>
+    <Dialog
+      title={existing ? "Edit transaction" : draft ? "Review transaction" : "New transaction"}
+      close={close}
+      busy={busy}
+    >
       {confirm ? (
         <>
           <p>Delete this transaction{photo ? " and its photo" : ""}? This cannot be undone.</p>
@@ -295,7 +301,7 @@ export function Editor({ existing, custom, month, close, saved }) {
             <button
               className="danger"
               disabled={busy}
-              onClick={() => write(() => removeRow(existing.id))}
+              onClick={() => write(() => store.removeRow(existing))}
             >
               Confirm delete
             </button>

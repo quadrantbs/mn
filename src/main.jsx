@@ -1,3 +1,4 @@
+import { Alerts } from "./Alerts";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -29,11 +30,19 @@ import {
   ChartColumn,
   SlidersHorizontal,
   ShieldCheck,
+  Sparkles,
+  Cloud,
+  HardDrive,
+  FileUp,
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "./style.css";
 import { filterRows, monthLabel, rupiah, shift, summarize, toCSV, today } from "./ledger";
-import { load } from "./storage";
+import { Account, Session } from "./session";
+import { Assistant } from "./Assistant.jsx";
+import { deviceChats } from "./chatStore";
+import { BankImport } from "./BankImport";
+import "./next.css";
 import { Editor, Import, Budget } from "./dialogs";
 
 const icons = {
@@ -338,8 +347,8 @@ function Transactions({ rows, month, all, open, edit }) {
         const Icon = Object.hasOwn(icons, r.category)
           ? icons[r.category]
           : r.type === "income"
-          ? Landmark
-          : Tag;
+            ? Landmark
+            : Tag;
         const date = new Date(r.date + "T12:00:00").toLocaleDateString("en-GB", {
           day: "numeric",
           month: "short",
@@ -370,7 +379,7 @@ function Transactions({ rows, month, all, open, edit }) {
   );
 }
 
-function App() {
+function App({ store, account }) {
   const [dark, setDark] = useState(() => {
     try {
       return (
@@ -386,17 +395,24 @@ function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [modal, setModal] = useState(null);
+  const [logs, setLogs] = useState({ current: null, quota: null, pause: 0 });
+  const chats = store.chats || deviceChats;
   const seq = useRef(0);
   async function refresh() {
     const id = ++seq.current;
     try {
-      const result = await load();
+      const result = await store.load();
       if (id === seq.current) {
         setData(result);
         setError("");
       }
     } catch {
-      setError("Cannot open local storage. Allow site data in this browser, then reload.");
+      if (id === seq.current)
+        setError(
+          store.cloud
+            ? "Unable to refresh the cloud ledger. Check your connection and reload."
+            : "Cannot open local storage. Allow site data in this browser, then reload."
+        );
     }
   }
   useEffect(() => {
@@ -415,6 +431,23 @@ function App() {
     setModal(null);
   }
   function saved(date) {
+    if (modal?.draft) {
+      const done = modal.draft;
+      const current = {
+        ...logs.current,
+        turns: logs.current.turns.map((turn) => ({
+          ...turn,
+          drafts: turn.drafts.map((d) => (d === done ? { ...d, done: true } : d)),
+        })),
+      };
+      setLogs((prev) => ({ ...prev, current, saving: true }));
+      chats
+        .write(current)
+        .then((record) =>
+          setLogs((prev) => ({ ...prev, current: record, saving: false, dirty: false }))
+        )
+        .catch(() => setLogs((prev) => ({ ...prev, saving: false, dirty: true })));
+    }
     if (date) setMonth(date.slice(0, 7));
     close();
     refresh();
@@ -423,7 +456,7 @@ function App() {
     setAll(value);
     window.scrollTo(0, 0);
   }
-  const props = { close, saved, month };
+  const props = { close, saved, month, store };
   const stats = data && summarize(data.rows, month);
   return (
     <>
@@ -459,6 +492,33 @@ function App() {
       </header>
       <main className="shell">
         {error && <p role="alert">{error}</p>}
+        <div className="ledger-tools">
+          <button onClick={() => setModal({ kind: "account" })}>
+            {account ? <Cloud /> : <HardDrive />}
+            {account ? "Cloud" : "Device"}
+          </button>
+          <button disabled={!data} onClick={() => setModal({ kind: "bank" })}>
+            <FileUp />
+            Import statements
+          </button>
+          <button
+            disabled={!data}
+            className="agent-btn"
+            onClick={() => setModal({ kind: "assistant" })}
+          >
+            <Sparkles />
+            Assistant
+          </button>
+          <Alerts
+            data={data}
+            account={account}
+            store={store}
+            proposal={modal?.reminder}
+            clearProposal={close}
+          />
+        </div>
+        {modal?.kind === "account" && <Account close={close} account={account} />}
+
         {!data && !error && <p>Opening your ledger…</p>}
         {data && (
           <>
@@ -499,11 +559,31 @@ function App() {
             />
             <footer>
               <ShieldCheck />
-              Stored in this browser only. Clearing site data removes your records and photos.
+              {account
+                ? "Private cloud ledger · Refresh to see updates from your other devices."
+                : "Stored in this browser only. Clearing site data removes your records and photos."}
             </footer>
             {modal?.kind === "edit" && (
-              <Editor {...props} existing={modal.row} custom={data.rows.map((r) => r.category)} />
+              <Editor
+                {...props}
+                draft={modal.draft}
+                existing={modal.row}
+                custom={data.rows.map((r) => r.category)}
+              />
             )}
+            {modal?.kind === "assistant" && (
+              <Assistant
+                {...props}
+                rows={data.rows}
+                budgets={data.budgets}
+                logs={logs}
+                chats={chats}
+                setLogs={setLogs}
+                remind={(reminder) => setModal({ kind: "reminder", reminder })}
+                review={(draft) => setModal({ kind: "edit", draft })}
+              />
+            )}
+            {modal?.kind === "bank" && <BankImport {...props} rows={data.rows} />}
             {modal?.kind === "budget" && <Budget {...props} amount={data.budgets[month]} />}
             {modal?.kind === "import" && <Import {...props} initial={data.legacy.rows} />}
           </>
@@ -512,4 +592,9 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(<Session App={App} />);
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () =>
+    navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js").catch(() => {})
+  );
+}

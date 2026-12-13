@@ -48,7 +48,7 @@ export async function saveRow(row, photo) {
   ]);
 }
 
-export async function removeRow(id) {
+export async function removeRow({ id }) {
   const tx = (await db()).transaction(["transactions", "photos"], "readwrite");
   await Promise.all([
     tx.objectStore("transactions").delete(id),
@@ -57,7 +57,7 @@ export async function removeRow(id) {
   ]);
 }
 
-export async function getPhoto(id) {
+export async function getPhoto({ id }) {
   const bytes = await (await db()).get("photos", id);
   return bytes ? new Blob([bytes], { type: "image/jpeg" }) : null;
 }
@@ -68,6 +68,11 @@ export async function saveBudget(month, amount) {
   if (amount) current[month] = amount;
   else delete current[month];
   await Promise.all([tx.store.put(current, "budgets"), tx.done]);
+}
+
+export async function addBatch(rows) {
+  const tx = (await db()).transaction("transactions", "readwrite");
+  await Promise.all([...rows.map((r) => tx.store.add(r, r.id)), tx.done]);
 }
 
 export async function importRows(rows) {
